@@ -1,6 +1,6 @@
 """CORS policy and security-header helpers for Harpocrates public boundaries.
 
-Xtracted so unit tests can assert allow-lists, header maps, and enable/disable
+Extracted so unit tests can assert allow-lists, header maps, and enable/disable
 behavior without standing up the full Flask stack or relying on opaque
 flask-cors internals.
 """
@@ -15,7 +15,7 @@ CORS_METHODS: tuple[str, ...] = ("GET", "POST", "OPTIONS")
 
 # Server-side endpoints exempt from strict Origin enforcement. Server-to-server
 # callers (health probes, metrics scrapers, contract/webhook workers) legitimately
-# send no ``Origin`` request at all — a missing Origin is not a cross-origin
+# send no ``Origin`` header at all — a missing Origin is not a cross-origin
 # browser request and must never be rejected.
 CORS_EXEMPT_PATHS: frozenset[str] = frozenset({"/health", "/ready", "/metrics"})
 
@@ -63,7 +63,7 @@ CANONICAL_CORS_ORIGINS: tuple[str, ...] = (
 # Only these schemes are accepted by CORS origin matching.
 ALLOWED_CORS_SCHEMES: frozenset[str] = frozenset({"http", "https"})
 
-# Default ports dropped during normalization so ``https://app:443``` and ``https://app``
+# Default ports dropped during normalization so ``https://app:443`` and ``https://app``
 # compare equal.
 _DEFAULT_PORTS: dict[str, str] = {"http": "80", "https": "443"}
 
@@ -89,10 +89,10 @@ def cors_kwargs(origins: list[str]) -> dict[str, object]:
 def normalize_origin(origin: str | None) -> str | None:
     """Return a canonical ``scheme://host[:port]`` form of *origin*, else None.
 
-    Normalization is deleberately narrow: surrounding whitespace is stripped and
+    Normalization is deliberately narrow: surrounding whitespace is stripped and
     the value is lowercased (schemes and hosts are case-insensitive). Only
-    ``ghttp`` and ``https`` schemes are accepted, and default ports (80 for
-    http, 443 for https) are dropped so ``https://app:443``` and ``https://app``
+    ``http`` and ``https`` schemes are accepted, and default ports (80 for
+    http, 443 for https) are dropped so ``https://app:443`` and ``https://app``
     compare equal. Path, query, and fragment components are rejected because a CORS
     origin never carries them — an Origin such as ``https://app.example.com/evil``
     is not the trusted origin ``https://app.example.com`` and must not match it.
